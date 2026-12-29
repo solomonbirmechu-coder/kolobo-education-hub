@@ -6,346 +6,320 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071629">
 <title>Kolobo Education Hub</title>
-
 <style>
-:root {
-  --navy:#071629;
-  --navy2:#102641;
-  --gold:#e5b957;
-  --blue:#168bff;
-  --white:#f4f7fc;
-  --muted:#aab8ca;
+:root{
+  --bg:#071629;--panel:#10243c;--panel2:#142e4b;
+  --gold:#e6bd68;--blue:#168bff;--white:#f5f7fc;
+  --muted:#a8b7ca;--line:#29435e;
 }
-* { box-sizing:border-box; margin:0; padding:0; }
-body {
-  font-family:Arial,sans-serif;
-  background:var(--navy);
-  color:var(--white);
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;color:var(--white);
+  background:radial-gradient(ellipse at 80% 0%,#123b61 0%,var(--bg) 55%);
   min-height:100vh;
 }
-header {
-  padding:18px 6%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #263c55;
-  background:#091c32;
-  position:sticky;
-  top:0;
-  z-index:10;
+header{
+  position:sticky;top:0;z-index:20;
+  background:#071629ed;backdrop-filter:blur(15px);
+  border-bottom:1px solid var(--line);
+  padding:15px 5%;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
 }
-.logo {font-size:19px;font-weight:900;color:var(--gold);}
-.logo span {color:var(--blue);}
-select,button {
-  padding:10px 13px;
-  border-radius:9px;
-  border:1px solid #38516e;
-  background:#102641;
-  color:white;
-  cursor:pointer;
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  width:43px;height:43px;border-radius:13px;
+  display:grid;place-items:center;font-size:25px;font-weight:900;
+  color:#071629;background:linear-gradient(135deg,#fff0b7,#c38b27);
+  box-shadow:0 5px 20px #d9ae5455;
 }
-.hero {
-  padding:55px 7% 35px;
-  background:radial-gradient(circle at top right,#164a78,#071629 65%);
+.brand-name{font-weight:900;letter-spacing:1px}
+.brand-name span{color:var(--gold)}
+select,input,textarea,button{font:inherit}
+select{
+  background:var(--panel);color:white;border:1px solid var(--line);
+  padding:10px;border-radius:10px;max-width:150px;
 }
-.hero h1 {font-size:clamp(30px,6vw,52px);margin:15px 0;}
-.hero h1 span {color:var(--gold);}
-.hero p {color:var(--muted);line-height:1.7;max-width:600px;}
-.primary {
-  background:linear-gradient(120deg,#d9ae54,#f5d78e);
-  color:#071629;
-  font-weight:bold;
-  border:0;
-  margin-top:22px;
+nav{
+  display:flex;gap:9px;padding:13px 5%;
+  overflow-x:auto;background:#0a1c30;
+  border-bottom:1px solid var(--line);
 }
-.container {padding:30px 6%;max-width:1200px;margin:auto;}
-.section-title {margin-bottom:20px;font-size:23px;}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:16px;
+nav button,.btn{
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:white;padding:11px 15px;
+  cursor:pointer;white-space:nowrap;
 }
-.card {
-  background:linear-gradient(145deg,#142e49,#0c2037);
-  border:1px solid #29435e;
-  border-radius:17px;
-  padding:21px;
-  box-shadow:0 9px 25px #0004;
+nav button.active{background:var(--gold);color:#071629;font-weight:bold}
+button:hover{filter:brightness(1.15)}
+main{max-width:1200px;margin:auto;padding:25px 5%}
+.page{display:none}
+.page.active{display:block}
+.hero{
+  min-height:390px;border:1px solid #315477;border-radius:25px;
+  padding:45px 6%;display:flex;align-items:center;
+  background:
+  radial-gradient(circle at 85% 40%,#1677bd66,transparent 35%),
+  linear-gradient(120deg,#102b48,#071629);
+  box-shadow:0 20px 55px #0005;overflow:hidden;
 }
-.card h3 {color:var(--gold);margin:10px 0;}
-.card p {color:var(--muted);line-height:1.6;font-size:14px;}
-.icon {font-size:30px;}
-nav {
-  display:flex;
-  gap:10px;
-  overflow-x:auto;
-  padding:15px 6%;
-  background:#0b2037;
+.hero-content{max-width:650px}
+.eyebrow{color:var(--gold);font-weight:bold;letter-spacing:3px;font-size:12px}
+.hero h1{font-size:clamp(36px,7vw,65px);line-height:1.1;margin:20px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);line-height:1.8;max-width:540px}
+.primary{
+  background:linear-gradient(135deg,#ffe6a2,#c58d2e);
+  color:#071629;border:0;font-weight:900;
+  padding:14px 22px;border-radius:12px;margin-top:24px;
+  box-shadow:0 7px 20px #d9ae5433;cursor:pointer;
 }
-nav button {white-space:nowrap;}
-nav button.active {background:var(--gold);color:#071629;}
-.page {display:none;}
-.page.active {display:block;}
-.subject {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:12px;
+.hero-symbol{
+  margin-left:auto;font-size:clamp(80px,17vw,150px);
+  filter:drop-shadow(0 15px 25px #168bff55);
 }
-.subject button {background:#168bff;border:0;}
-input,textarea {
-  width:100%;
-  padding:13px;
+.section{margin-top:35px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-bottom:18px;flex-wrap:wrap;
+}
+.section-head h2{font-size:23px}
+.gold{color:var(--gold)}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:17px;
+}
+.card{
+  background:linear-gradient(145deg,#173451,#0d2036);
+  border:1px solid #2c4a67;border-radius:18px;
+  padding:22px;box-shadow:0 12px 28px #0003;
+  transition:.25s;
+}
+.card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.icon{font-size:34px;margin-bottom:13px}
+.card h3{color:var(--gold);margin-bottom:10px}
+.card p{color:var(--muted);line-height:1.7;font-size:14px}
+.card button{margin-top:16px}
+.stat{
+  display:flex;gap:15px;align-items:center;
+  padding:17px;background:#112b45;border-radius:14px;
+  border:1px solid var(--line)
+}
+.stat strong{font-size:24px;color:var(--gold)}
+.subject-list{margin-top:20px}
+.subject-row{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:15px;margin-top:10px;
+  background:#112b45;border:1px solid var(--line);border-radius:12px;
+}
+input,textarea{
+  width:100%;padding:13px;border-radius:10px;
+  background:#071629;color:white;border:1px solid var(--line);
   margin:10px 0;
-  border-radius:9px;
-  border:1px solid #38516e;
-  background:#091c32;
-  color:white;
 }
-.answer {
-  padding:13px;
-  margin:8px 0;
-  background:#173451;
-  border-radius:9px;
-  cursor:pointer;
+.answer{
+  padding:14px;margin:9px 0;background:#173451;
+  border:1px solid var(--line);border-radius:10px;cursor:pointer;
 }
-.answer:hover {background:#24547c;}
-#chatMessages {
-  height:230px;
-  overflow:auto;
-  padding:12px;
-  background:#091c32;
-  border-radius:10px;
-  margin-bottom:10px;
-  line-height:1.7;
+.answer:hover{border-color:var(--gold)}
+.result{margin-top:15px;color:var(--gold);font-weight:bold}
+footer{
+  margin-top:50px;text-align:center;padding:30px 15px;
+  border-top:1px solid var(--line);color:var(--muted);
+  line-height:2;
 }
-footer {
-  text-align:center;
-  padding:30px;
-  color:var(--muted);
-  border-top:1px solid #263c55;
-  margin-top:35px;
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:600px){
+ header{padding:12px 4%}
+ .brand-name{font-size:13px}
+ .logo{width:37px;height:37px}
+ main{padding:18px 4%}
+ .hero{padding:30px 23px;min-height:350px}
+ .hero-symbol{font-size:65px}
+ .card{padding:18px}
 }
-.small {font-size:12px;color:var(--muted);}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo">🎓 KOLOBO <span>EDUCATION HUB</span></div>
-  <select id="language" onchange="changeLanguage()">
-    <option value="om">Afaan Oromoo</option>
+  <div class="brand">
+    <div class="logo">K</div>
+    <div class="brand-name">KOLOBO <span>EDUCATION HUB</span></div>
+  </div>
+  <select id="lang" onchange="changeLang()">
+    <option value="om">Oromoo</option>
     <option value="en">English</option>
     <option value="am">አማርኛ</option>
   </select>
 </header>
 
 <nav>
-  <button class="active" onclick="showPage('home',this)">Home</button>
-  <button onclick="showPage('subjects',this)">Subjects</button>
-  <button onclick="showPage('teacher',this)">AI Teacher</button>
-  <button onclick="showPage('quiz',this)">Quiz</button>
-  <button onclick="showPage('library',this)">Library</button>
-  <button onclick="showPage('planner',this)">Study Planner</button>
+  <button class="active" onclick="page('home',this)">Home</button>
+  <button onclick="page('subjects',this)">Subjects</button>
+  <button onclick="page('teacher',this)">AI Teacher</button>
+  <button onclick="page('quiz',this)">Quiz</button>
+  <button onclick="page('library',this)">Library</button>
+  <button onclick="page('planner',this)">Planner</button>
 </nav>
 
+<main>
 <section id="home" class="page active">
   <div class="hero">
-    <div>WELCOME TO YOUR LEARNING FUTURE</div>
-    <h1>Learn Beyond <span>Limits.</span></h1>
-    <p id="welcomeText">
-      Your premium multilingual learning platform for Grades 9–12.
-      Learn, practice, discover and achieve more.
-    </p>
-    <button class="primary" onclick="showPage('subjects')">
-      Start Learning →
-    </button>
+    <div class="hero-content">
+      <div class="eyebrow">THE FUTURE OF LEARNING</div>
+      <h1>Learn Beyond <span>Limits.</span></h1>
+      <p id="welcome">Welcome to your premium multilingual education platform.
+      Learn smarter, practice more and build your future with Kolobo.</p>
+      <button class="primary" onclick="page('subjects')">Explore Learning →</button>
+    </div>
+    <div class="hero-symbol">🎓</div>
   </div>
 
-  <div class="container">
-    <h2 class="section-title">Your Learning Hub</h2>
+  <div class="section">
+    <div class="section-head"><h2>Your <span class="gold">Learning Hub</span></h2></div>
     <div class="grid">
-      <div class="card">
-        <div class="icon">📚</div>
-        <h3>Grade 9–12</h3>
-        <p>Explore your school subjects and lessons.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🤖</div>
-        <h3>AI Teacher</h3>
-        <p>Get learning support and explanations.</p>
-      </div>
-      <div class="card">
-        <div class="icon">📝</div>
-        <h3>Practice Quiz</h3>
-        <p>Test your knowledge and check your answers.</p>
-      </div>
-      <div class="card">
-        <div class="icon">🏆</div>
-        <h3>Progress</h3>
-        <p>Your learning journey starts here.</p>
-      </div>
+      <div class="stat"><div class="icon">📚</div><div><strong>9–12</strong><p>Grade Levels</p></div></div>
+      <div class="stat"><div class="icon">🌍</div><div><strong>3</strong><p>Languages</p></div></div>
+      <div class="stat"><div class="icon">🤖</div><div><strong>AI</strong><p>Teacher Module</p></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Explore <span class="gold">Features</span></h2></div>
+    <div class="grid">
+      <div class="card"><div class="icon">📖</div><h3>Smart Learning</h3><p>Explore subjects and lessons for Grades 9–12.</p></div>
+      <div class="card"><div class="icon">🤖</div><h3>AI Teacher</h3><p>A future AI learning assistant for your questions.</p></div>
+      <div class="card"><div class="icon">🏆</div><h3>Practice & Quiz</h3><p>Practice questions and test your knowledge.</p></div>
+      <div class="card"><div class="icon">📅</div><h3>Study Planner</h3><p>Organize your study tasks and goals.</p></div>
     </div>
   </div>
 </section>
 
-<section id="subjects" class="page container">
-  <h2 class="section-title">Choose Your Grade</h2>
+<section id="subjects" class="page">
+  <div class="section-head"><h2>📚 Choose Your <span class="gold">Grade</span></h2></div>
   <select id="grade" onchange="loadSubjects()">
-    <option value="9">Grade 9</option>
-    <option value="10">Grade 10</option>
-    <option value="11">Grade 11</option>
-    <option value="12">Grade 12</option>
+    <option value="9">Grade 9</option><option value="10">Grade 10</option>
+    <option value="11">Grade 11</option><option value="12">Grade 12</option>
   </select>
-  <div id="subjectList" class="grid"></div>
+  <div id="subjectList" class="grid subject-list"></div>
 </section>
 
-<section id="teacher" class="page container">
-  <h2 class="section-title">🤖 AI Teacher</h2>
+<section id="teacher" class="page">
+  <div class="section-head"><h2>🤖 Kolobo <span class="gold">AI Teacher</span></h2></div>
   <div class="card">
-    <p>Ask a learning question. This is a demonstration interface.</p>
-    <div id="chatMessages">
-      <b>Kolobo Teacher:</b><br>
-      Welcome! What would you like to learn today?
-    </div>
-    <input id="question" placeholder="Type your question...">
-    <button class="primary" onclick="askTeacher()">Send Question</button>
-    <p class="small">Demo only. A secure AI connection will be added later.</p>
+    <p>Ask a question about your school subjects.</p>
+    <div id="chat" class="answer">🎓 Kolobo Teacher: Welcome! How can I help you learn?</div>
+    <input id="question" placeholder="Write your learning question...">
+    <button class="primary" onclick="ask()">Send Question</button>
+    <p class="small">Demo interface. Real AI requires a secure server connection.</p>
   </div>
 </section>
 
-<section id="quiz" class="page container">
-  <h2 class="section-title">📝 Practice Quiz</h2>
+<section id="quiz" class="page">
+  <div class="section-head"><h2>📝 Knowledge <span class="gold">Challenge</span></h2></div>
   <div class="card">
-    <h3>General Science</h3>
-    <p id="quizQuestion">Which planet is known as the Red Planet?</p>
-    <div class="answer" onclick="checkAnswer(this,false)">A. Venus</div>
-    <div class="answer" onclick="checkAnswer(this,true)">B. Mars</div>
-    <div class="answer" onclick="checkAnswer(this,false)">C. Jupiter</div>
-    <div id="quizResult"></div>
+    <p>General Science – Practice Question</p>
+    <h3 style="margin:18px 0;color:white">Which planet is known as the Red Planet?</h3>
+    <div class="answer" onclick="check(this,false)">A. Venus</div>
+    <div class="answer" onclick="check(this,true)">B. Mars</div>
+    <div class="answer" onclick="check(this,false)">C. Jupiter</div>
+    <div id="result" class="result"></div>
   </div>
 </section>
 
-<section id="library" class="page container">
-  <h2 class="section-title">📖 Digital Library</h2>
+<section id="library" class="page">
+  <div class="section-head"><h2>📖 Digital <span class="gold">Library</span></h2></div>
   <div class="grid">
-    <div class="card">
-      <div class="icon">📘</div>
-      <h3>Learning Notes</h3>
-      <p>Organize your subject notes here.</p>
-    </div>
-    <div class="card">
-      <div class="icon">📄</div>
-      <h3>PDF Books</h3>
-      <p>PDF learning materials will be added here.</p>
-    </div>
-    <div class="card">
-      <div class="icon">📑</div>
-      <h3>Past Papers</h3>
-      <p>Practice with previous examination papers.</p>
-    </div>
+    <div class="card"><div class="icon">📘</div><h3>Study Notes</h3><p>Learning notes and summaries.</p></div>
+    <div class="card"><div class="icon">📄</div><h3>PDF Books</h3><p>Educational PDF materials.</p></div>
+    <div class="card"><div class="icon">📑</div><h3>Past Papers</h3><p>Previous examination practice.</p></div>
   </div>
 </section>
 
-<section id="planner" class="page container">
-  <h2 class="section-title">📅 Study Planner</h2>
+<section id="planner" class="page">
+  <div class="section-head"><h2>📅 Study <span class="gold">Planner</span></h2></div>
   <div class="card">
-    <label>My study task</label>
-    <input id="taskInput" placeholder="Example: Study Mathematics">
-    <button class="primary" onclick="addTask()">Add Task</button>
-    <div id="taskList"></div>
+    <h3>My Study Tasks</h3>
+    <input id="task" placeholder="Example: Study Mathematics">
+    <button class="primary" onclick="addTask()">+ Add Task</button>
+    <div id="tasks"></div>
   </div>
 </section>
+</main>
 
 <footer>
-  <div class="logo">KOLOBO EDUCATION HUB</div>
+  <div class="brand" style="justify-content:center">
+    <div class="logo">K</div>
+    <div class="brand-name">KOLOBO <span>EDUCATION HUB</span></div>
+  </div>
   <p>Learn Beyond Limits.</p>
-  <p class="small">© 2026 Kolobo Education Hub</p>
+  <p class="small">© 2026 Kolobo Education Hub. All rights reserved.</p>
 </footer>
 
 <script>
-function showPage(id,button) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(button) button.classList.add('active');
+function page(id,button){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(button)button.classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-
-const subjects = [
-  "Mathematics","English","Physics","Chemistry",
-  "Biology","Geography","History","ICT",
-  "Economics","Civics"
+const subjects=[
+ "Mathematics","English","Physics","Chemistry","Biology",
+ "Geography","History","ICT","Economics","Civics"
 ];
-
-function loadSubjects() {
-  const grade=document.getElementById('grade').value;
-  const list=document.getElementById('subjectList');
-  list.innerHTML="";
-  subjects.forEach(subject=>{
-    const card=document.createElement('div');
-    card.className="card";
-    const title=document.createElement('h3');
-    title.textContent=subject;
-    const description=document.createElement('p');
-    description.textContent="Grade "+grade+" learning materials";
-    const button=document.createElement('button');
-    button.textContent="Open Subject";
-    button.onclick=()=>alert(subject+" – Grade "+grade+
-      ". Lessons will be added in the next development phase.");
-    card.append(title,description,button);
-    list.appendChild(card);
-  });
+function loadSubjects(){
+ let grade=document.getElementById('grade').value;
+ let list=document.getElementById('subjectList');
+ list.innerHTML="";
+ subjects.forEach(s=>{
+  let card=document.createElement('div');
+  card.className="card";
+  let h=document.createElement('h3');h.textContent="📘 "+s;
+  let p=document.createElement('p');p.textContent="Grade "+grade+" learning materials";
+  let b=document.createElement('button');b.className="btn";
+  b.textContent="Open Subject";
+  b.onclick=()=>alert(s+" – Grade "+grade+". Lessons will be added in the next phase.");
+  card.append(h,p,b);list.appendChild(card);
+ });
 }
-
-function askTeacher() {
-  const input=document.getElementById('question');
-  const messages=document.getElementById('chatMessages');
-  const question=input.value.trim();
-  if(!question) return;
-  const user=document.createElement('p');
-  user.textContent="You: "+question;
-  const reply=document.createElement('p');
-  reply.textContent="Kolobo Teacher: This demo is not connected to an AI service yet. The real AI Teacher will be connected securely in a future phase.";
-  messages.append(user,reply);
-  messages.scrollTop=messages.scrollHeight;
-  input.value="";
+function ask(){
+ let q=document.getElementById('question');
+ if(!q.value.trim())return;
+ let chat=document.getElementById('chat');
+ let p=document.createElement('p');
+ p.textContent="You: "+q.value;
+ let a=document.createElement('p');
+ a.textContent="Kolobo Teacher: The AI service is not connected yet. This feature will be activated after secure AI integration.";
+ chat.append(p,a);q.value="";
 }
-
-function checkAnswer(element,correct) {
-  document.querySelectorAll('.answer').forEach(a=>a.style.background="#173451");
-  element.style.background=correct?"#176b48":"#8b3030";
-  document.getElementById('quizResult').textContent=
-    correct?"Correct! Well done.":"Not quite. Try again!";
+function check(el,correct){
+ document.querySelectorAll('.answer').forEach(x=>{
+  if(x.parentElement.id!=="chat")x.style.borderColor="var(--line)";
+ });
+ el.style.borderColor=correct?"#36d399":"#ff7777";
+ document.getElementById('result').textContent=
+ correct?"Correct! Excellent work.":"Try again. Keep learning!";
 }
-
-function addTask() {
-  const input=document.getElementById('taskInput');
-  const task=input.value.trim();
-  if(!task) return;
-  const item=document.createElement('div');
-  item.className="answer";
-  item.textContent="☐ "+task;
-  item.onclick=()=> {
-    item.style.textDecoration="line-through";
-    item.style.opacity="0.6";
-  };
-  document.getElementById('taskList').appendChild(item);
-  input.value="";
+function addTask(){
+ let input=document.getElementById('task');
+ if(!input.value.trim())return;
+ let item=document.createElement('div');
+ item.className="answer";
+ item.textContent="☐ "+input.value;
+ item.onclick=()=>{item.style.textDecoration="line-through";};
+ document.getElementById('tasks').appendChild(item);
+ input.value="";
 }
-
-function changeLanguage() {
-  const lang=document.getElementById('language').value;
-  const welcome=document.getElementById('welcomeText');
-  const messages={
-    om:"Waltajjii barnootaa sadarkaa 9–12. Baradhu, shaakali, milkaa'i.",
-    en:"Your multilingual learning platform for Grades 9–12. Learn and achieve more.",
-    am:"ለ9–12ኛ ክፍል የትምህርት መድረክ። ይማሩ፣ ይለማመዱ፣ ይሳኩ።"
-  };
-  welcome.textContent=messages[lang];
+function changeLang(){
+ let lang=document.getElementById('lang').value;
+ let text={
+ om:"Baga gara waltajjii barnootaa Kolobo dhuftan! Baradhaa, shaakalaa, egeree keessan ijaaraa.",
+ en:"Welcome to Kolobo's premium multilingual learning platform. Learn smarter and build your future.",
+ am:"ወደ ኮሎቦ የትምህርት መድረክ እንኳን በደህና መጡ። ይማሩ፣ ይለማመዱ፣ ወደፊት ይራመዱ።"
+ };
+ document.getElementById('welcome').textContent=text[lang];
 }
-
 loadSubjects();
 </script>
 </body>
