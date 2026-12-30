@@ -1,0 +1,255 @@
+:root {
+    --electric-blue: #3b82f6;
+    --royal-purple: #8b5cf6;
+    --neon-cyan: #06b6d4;
+    --gold-accent: #f59e0b;
+    
+    /* Dark Theme (Default) */
+    --bg-color: #070b14;
+    --card-bg: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+}
+
+body.light-mode {
+    --bg-color: #f1f5f9;
+    --card-bg: rgba(255, 255, 255, 0.75);
+    --card-border: rgba(59, 130, 246, 0.2);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+    transition: background-color 0.4s ease, color 0.4s ease;
+    position: relative;
+}
+
+/* 3D Glowing Orbs in Background */
+.glow-sphere {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.sphere-1 {
+    width: 260px;
+    height: 260px;
+    background: rgba(139, 92, 246, 0.35);
+    top: -60px;
+    right: -60px;
+}
+
+.sphere-2 {
+    width: 280px;
+    height: 280px;
+    background: rgba(59, 130, 246, 0.3);
+    bottom: -80px;
+    left: -60px;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 20px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top Bar */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.brand-mini {
+    font-weight: 900;
+    letter-spacing: 3px;
+    font-size: 14px;
+    color: var(--electric-blue);
+}
+
+.glass-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    color: var(--gold-accent);
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.glass-btn:active {
+    transform: scale(0.92);
+}
+
+/* 3D Floating AI Assistant */
+.hero-3d {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin: 10px auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-orb {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--electric-blue), var(--royal-purple), var(--neon-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    color: white;
+    box-shadow: 0 15px 35px rgba(59, 130, 246, 0.5), inset 0 -8px 15px rgba(0,0,0,0.3);
+    animation: float3D 3s ease-in-out infinite;
+    z-index: 2;
+}
+
+.orb-ring {
+    position: absolute;
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    border: 2px dashed rgba(6, 182, 212, 0.5);
+    animation: spinRing 10s linear infinite;
+}
+
+@keyframes float3D {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes spinRing {
+    100% { transform: rotate(360deg); }
+}
+
+/* Titles */
+.main-title {
+    text-align: center;
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 5px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.tagline span {
+    color: var(--electric-blue);
+    font-weight: 600;
+}
+
+/* Language Glass Cards */
+.section-label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+}
+
+.glass-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    backdrop-filter: blur(16px);
+    border-radius: 18px;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.glass-card:hover {
+    transform: translateY(-2px);
+}
+
+.glass-card.selected {
+    border-color: var(--electric-blue);
+    background: rgba(59, 130, 246, 0.18);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.25);
+}
+
+.glass-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.glass-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.check-icon {
+    font-size: 20px;
+    color: var(--text-muted);
+}
+
+.glass-card.selected .check-icon {
+    color: var(--electric-blue);
+}
+
+/* 3D Primary Button */
+.primary-3d-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--electric-blue), var(--royal-purple));
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.45), inset 0 2px 2px rgba(255,255,255,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.primary-3d-btn:active {
+    transform: scale(0.97);
+}
