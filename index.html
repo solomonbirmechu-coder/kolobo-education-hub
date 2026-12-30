@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="om">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,71 +10,205 @@
 </head>
 <body class="dark-mode">
 
-    <!-- 3D Glow Background Spheres -->
+    <!-- 3D Ambient Lighting Orbs -->
     <div class="glow-sphere sphere-1"></div>
     <div class="glow-sphere sphere-2"></div>
+    <div class="glow-sphere sphere-3"></div>
 
-    <!-- App Container -->
     <div class="app-container">
         
-        <!-- Top Bar: Theme Toggle -->
+        <!-- Top Navigation Bar -->
         <header class="top-bar">
-            <div class="brand-mini">KOLOBO</div>
-            <button id="theme-toggle" class="glass-btn icon-only" title="Change Theme">
-                <i class="fas fa-sun"></i>
-            </button>
+            <div class="brand-logo">
+                <div class="logo-3d-cube"><i class="fas fa-graduation-cap"></i></div>
+                <span>KOLOBO</span>
+            </div>
+
+            <div class="top-actions">
+                <div class="lang-dropdown-wrapper">
+                    <select id="global-lang-select" class="glass-select">
+                        <option value="en">🌐 EN</option>
+                        <option value="om">🌐 OM</option>
+                        <option value="am">🌐 አማ</option>
+                    </select>
+                </div>
+
+                <button id="theme-toggle" class="glass-btn" title="Toggle Theme">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
         </header>
 
-        <!-- Step 1: Splash & Language Welcome Screen -->
-        <section id="welcome-screen" class="screen active">
-            <div class="hero-3d">
-                <div class="ai-orb">
-                    <i class="fas fa-robot"></i>
-                </div>
-                <div class="orb-ring"></div>
+        <!-- ==========================================
+             SCREEN 1: ULTRA-PREMIUM 3D LOGIN SCREEN
+        =========================================== -->
+        <section id="login-screen" class="screen active">
+            <div class="login-3d-stage">
+                <div class="floating-badge badge-left"><i class="fas fa-atom"></i></div>
+                <div class="main-3d-shield"><i class="fas fa-robot"></i></div>
+                <div class="floating-badge badge-right"><i class="fas fa-trophy"></i></div>
             </div>
 
-            <h1 class="main-title">KOLOBO</h1>
-            <p class="subtitle">EDUCATION HUB</p>
-            <p class="tagline">Learn Beyond Limits. <br> <span>Daangaa Darbiitii Baradhu.</span></p>
-
-            <!-- Language Selection Glass Cards -->
-            <div class="lang-section">
-                <p class="section-label">Afaan Filadhu / ቋንቋ ይምረጡ / Language</p>
-                
-                <div class="glass-card lang-card selected" data-lang="om">
-                    <div>
-                        <h3>Afaan Oromoo</h3>
-                        <p>Baga Nagaan Dhuftan</p>
-                    </div>
-                    <i class="fas fa-check-circle check-icon"></i>
-                </div>
-
-                <div class="glass-card lang-card" data-lang="am">
-                    <div>
-                        <h3>አማርኛ</h3>
-                        <p>እንኳን በደህና መጡ</p>
-                    </div>
-                    <i class="far fa-circle check-icon"></i>
-                </div>
-
-                <div class="glass-card lang-card" data-lang="en">
-                    <div>
-                        <h3>English</h3>
-                        <p>Welcome to Kolobo</p>
-                    </div>
-                    <i class="far fa-circle check-icon"></i>
-                </div>
+            <div class="login-header">
+                <h1 id="login-title">Welcome Back!</h1>
+                <p id="login-subtitle">Sign in to continue your 3D learning journey</p>
             </div>
 
-            <button id="start-btn" class="primary-3d-btn">
-                <span id="start-btn-text">Jalqabi (Get Started)</span>
-                <i class="fas fa-arrow-right"></i>
-            </button>
+            <div class="role-switcher">
+                <button class="role-btn active" data-role="student" id="role-student">Student</button>
+                <button class="role-btn" data-role="teacher" id="role-teacher">Teacher</button>
+            </div>
+
+            <form id="login-form" class="glass-form">
+                <div class="input-group-3d">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="text" id="login-email" placeholder="Email or Student ID" required>
+                </div>
+
+                <div class="input-group-3d">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="login-pass" placeholder="Password" required>
+                    <i class="fas fa-eye toggle-pass" id="toggle-pass-icon"></i>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" checked> <span id="remember-text">Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-link" id="forgot-text">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="primary-3d-btn">
+                    <span id="login-btn-text">Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="divider"><span id="or-text">OR CONTINUE WITH</span></div>
+
+            <div class="social-login-row">
+                <button type="button" class="social-3d-btn" id="google-login-btn">
+                    <i class="fab fa-google"></i> Google
+                </button>
+                <button type="button" class="social-3d-btn guest-btn" id="guest-login-btn">
+                    <i class="fas fa-user-astronaut"></i> <span id="guest-text">Guest Mode</span>
+                </button>
+            </div>
+
+            <p class="signup-prompt">
+                <span id="no-account-text">Don't have an account?</span> 
+                <a href="#" id="create-account-link">Create Account</a>
+            </p>
         </section>
 
-    </div>
+        <!-- ==========================================
+             SCREEN 2: 3D HOME DASHBOARD
+        =========================================== -->
+        <section id="dashboard-screen" class="screen">
+            <div class="glass-card hero-banner">
+                <div class="banner-text">
+                    <div class="pill-row">
+                        <span class="badge-tag"><i class="fas fa-fire"></i> 12 Day Streak</span>
+                        <span class="xp-tag"><i class="fas fa-bolt"></i> 1,250 XP</span>
+                    </div>
+                    <h2 id="dash-greeting">Hello, Scholar! 👋</h2>
+                    <p id="dash-sub">Ready to master your subjects today?</p>
+                </div>
+                <div class="mini-3d-trophy"><i class="fas fa-crown"></i></div>
+            </div>
 
-    <script src="script.js"></script>
-</body>
-</html>
+            <div class="glass-card ai-promo-card" id="open-ai-btn">
+                <div class="ai-avatar-3d"><i class="fas fa-robot"></i></div>
+                <div class="ai-promo-info">
+                    <h3>Kolobo AI Tutor <span class="live-dot"></span></h3>
+                    <p id="ai-promo-desc">24/7 Homework help, summaries & explanations</p>
+                </div>
+                <div class="arrow-circle"><i class="fas fa-chevron-right"></i></div>
+            </div>
+
+            <div class="section-header">
+                <h3 id="grade-title">Select Grade Level</h3>
+            </div>
+            <div class="grade-tabs">
+                <button class="grade-pill active" data-grade="9">Grade 9</button>
+                <button class="grade-pill" data-grade="10">Grade 10</button>
+                <button class="grade-pill" data-grade="11">Grade 11</button>
+                <button class="grade-pill" data-grade="12">Grade 12</button>
+            </div>
+
+            <div class="section-header">
+                <h3 id="subjects-title">Curriculum Subjects</h3>
+                <span id="selected-grade-label" class="grade-badge">Grade 9</span>
+            </div>
+            <div class="subjects-grid" id="subjects-container"></div>
+        </section>
+
+        <!-- ==========================================
+             SCREEN 3: SUBJECT BOOKS, GUIDES & SHORT NOTES
+        =========================================== -->
+        <section id="subject-detail-screen" class="screen">
+            <div class="sub-page-header">
+                <button class="glass-btn back-btn" id="back-from-subject">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h2 id="detail-subject-title">Biology</h2>
+                    <p id="detail-subject-grade">Grade 9 • Ethiopian New Curriculum</p>
+                </div>
+            </div>
+
+            <!-- Resource Tabs (Student Book / Teacher Guide / AI Short Notes) -->
+            <div class="resource-tabs">
+                <button class="res-tab active" data-res="book"><i class="fas fa-book"></i> Student Book</button>
+                <button class="res-tab" data-res="guide"><i class="fas fa-chalkboard-teacher"></i> Teacher Guide</button>
+                <button class="res-tab" data-res="notes"><i class="fas fa-bolt"></i> AI Short Notes</button>
+            </div>
+
+            <!-- Dynamic Content Viewer -->
+            <div id="resource-content-area"></div>
+        </section>
+
+        <!-- ==========================================
+             SCREEN 4: KOLOBO AI TUTOR CHAT SCREEN
+        =========================================== -->
+        <section id="ai-chat-screen" class="screen">
+            <div class="sub-page-header">
+                <button class="glass-btn back-btn" id="back-from-ai">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="ai-chat-header-info">
+                    <div class="ai-mini-orb"><i class="fas fa-robot"></i></div>
+                    <div>
+                        <h3>Kolobo AI Teacher</h3>
+                        <span class="online-status">● Online • EN | OM | አማ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div class="chat-box" id="chat-messages">
+                <div class="message ai-msg">
+                    <p>👋 <strong>Hello! Akkam! ሰላም!</strong><br>I am your Kolobo AI Tutor. Ask me any question from Grade 9–12 subjects in English, Afaan Oromoo, or Amharic!</p>
+                </div>
+            </div>
+
+            <!-- Quick AI Action Chips -->
+            <div class="quick-chips">
+                <button class="chip-btn" data-prompt="Summarize Photosynthesis simply">✨ Summarize Topic</button>
+                <button class="chip-btn" data-prompt="Solve: 2x + 6 = 14 step by step">🧮 Solve Math</button>
+                <button class="chip-btn" data-prompt="Give me 1 Biology quiz question">📝 Quick Quiz</button>
+            </div>
+
+            <!-- Chat Input Area -->
+            <form id="ai-chat-form" class="chat-input-bar">
+                <input type="text" id="ai-user-input" placeholder="Ask anything..." autocomplete="off" required>
+                <button type="submit" class="send-3d-btn"><i class="fas fa-paper-plane"></i></button>
+            </form>
+        </section>
+
+        <!-- Floating 3D Bottom Navigation (Visible when logged in) -->
+        <nav class="bottom-nav hidden" id="main-bottom-nav">
+            <button class="nav-item active" id="nav-home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
