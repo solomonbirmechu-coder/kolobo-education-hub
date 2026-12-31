@@ -1,362 +1,441 @@
+```react
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  Home, BookOpen, PlayCircle, FileCheck, HelpCircle, Bot, Library,
+  Trophy, Bell, User, Shield, GraduationCap, LogOut, Menu, X, CheckCircle2,
+  Clock, Award, Search, Plus, Trash2, ChevronRight, ChevronDown, Send,
+  Sparkles, Globe, BarChart3, Users, School, FileText, Download, ExternalLink,
+  AlertCircle, Loader2, ArrowLeft, Check, XCircle, Star, Zap, Layers, Settings,
+  Bookmark, Eye, Lock, Mail, Building2, RefreshCw
+} from 'lucide-react';
+import { initializeApp } from 'firebase/app';
+import {
+  getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
+} from 'firebase/auth';
+import {
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+  collection, onSnapshot
+} from 'firebase/firestore';
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071629">
-<title>KOLOBO EDUCATION HUB</title>
+// --- FIREBASE INITIALIZATION ---
+const firebaseConfig = typeof __firebase_config !== 'undefined'
+  ? JSON.parse(__firebase_config)
+  : {
+      apiKey: "demo-key",
+      authDomain: "demo.firebaseapp.com",
+      projectId: "demo-project"
+    };
 
-<style>
-:root{
- --navy:#061426;
- --gold:#e7bd65;
- --blue:#168bff;
- --white:#f4f7ff;
- --muted:#a9bad0;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{
- font-family:Arial,sans-serif;
- background:var(--navy);
- color:var(--white);
- min-height:100vh;
- overflow-x:hidden;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.background{
- position:fixed;inset:0;overflow:hidden;z-index:-1;
- background:radial-gradient(ellipse at 50% 35%,#123d66 0%,#071629 65%);
-}
-.orb{
- position:absolute;border-radius:50%;
- filter:blur(2px);
- animation:float 7s ease-in-out infinite alternate;
-}
-.orb.one{
- width:230px;height:230px;background:#168bff30;
- top:8%;left:-90px;
-}
-.orb.two{
- width:270px;height:270px;background:#d9ae5420;
- bottom:0;right:-100px;animation-delay:2s;
-}
-.orb.three{
- width:130px;height:130px;background:#168bff25;
- top:55%;left:75%;animation-delay:1s;
-}
-@keyframes float{
- from{transform:translate3d(0,0,0)}
- to{transform:translate3d(35px,-30px,0)}
-}
-.screen{
- min-height:100vh;display:none;
- align-items:center;justify-content:center;
- padding:25px 16px;
-}
-.screen.active{display:flex}
-.container{
- width:100%;max-width:440px;
-}
-.brand{text-align:center;margin-bottom:25px}
-.logo-stage{
- width:135px;height:135px;margin:0 auto 15px;
- perspective:700px;position:relative;
-}
-.logo-3d{
- width:105px;height:105px;
- position:absolute;left:15px;top:25px;
- border-radius:27px;
- display:grid;place-items:center;
- font-size:75px;font-weight:1000;
- color:#49300c;
- background:linear-gradient(135deg,#fff1bd,#e5b957 48%,#9e681a);
- box-shadow:0 12px 0 #775018,0 22px 35px #0009,
- 0 0 35px #d9ae5455,inset 0 4px 8px #fff8;
- transform-style:preserve-3d;
- animation:logoTurn 6s ease-in-out infinite;
-}
-@keyframes logoTurn{
- 0%,100%{transform:rotateY(-16deg) rotateX(9deg) translateY(0)}
- 50%{transform:rotateY(16deg) rotateX(-8deg) translateY(-9px)}
-}
-.cap{
- position:absolute;z-index:2;top:-1px;left:43px;
- font-size:39px;
- filter:drop-shadow(0 5px 6px #000);
- animation:capFloat 3s ease-in-out infinite;
-}
-@keyframes capFloat{
- 0%,100%{transform:translateY(0) rotate(-5deg)}
- 50%{transform:translateY(-9px) rotate(5deg)}
-}
-.brand h1{
- color:var(--gold);font-size:23px;
- letter-spacing:2px;text-shadow:0 3px 15px #d9ae5444;
-}
-.brand p{font-size:12px;color:var(--muted);margin-top:7px;letter-spacing:3px}
-.panel{
- background:linear-gradient(145deg,#142e49ed,#091a30f2);
- border:1px solid #34516d;
- border-radius:23px;padding:27px;
- box-shadow:0 25px 70px #0008,inset 0 1px 1px #ffffff15;
- backdrop-filter:blur(18px);
-}
-.panel h2{font-size:25px;margin-bottom:8px}
-.subtitle{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:22px}
-label{font-size:12px;color:#d9e4f2}
-.field{margin-bottom:16px}
-.field input{
- width:100%;margin-top:8px;padding:14px;
- border-radius:11px;border:1px solid #38536e;
- outline:none;background:#071629;color:white;
-}
-.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #168bff20}
-.password-wrap{position:relative}
-.password-wrap input{padding-right:65px}
-.showpass{
- position:absolute;right:12px;top:19px;
- border:0;background:none;color:var(--gold);font-size:12px;
-}
-.primary{
- width:100%;padding:15px;border:0;border-radius:12px;
- background:linear-gradient(120deg,#ffe6a5,#d4a344,#f6d889);
- color:#14243a;font-weight:900;letter-spacing:1px;
- box-shadow:0 7px 20px #d9ae5440;
- transition:.2s;
-}
-.primary:hover{transform:translateY(-3px);box-shadow:0 12px 25px #d9ae5460}
-.switch{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
-.link{color:var(--gold);font-weight:bold;cursor:pointer}
-.divider{
- display:flex;align-items:center;gap:12px;
- color:var(--muted);font-size:11px;margin:20px 0;
-}
-.divider:before,.divider:after{
- content:"";height:1px;background:#38516e;flex:1;
-}
-.language{
- width:100%;padding:13px;border-radius:10px;
- background:#071629;color:white;border:1px solid #38536e;
- margin:12px 0 20px;
-}
-.message{font-size:12px;margin-top:13px;color:#f4c86f;line-height:1.5}
-.dashboard{
- width:100%;max-width:900px;
-}
-.dash-header{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;margin-bottom:25px;
-}
-.dash-card{
- padding:23px;border:1px solid #34516d;
- border-radius:17px;background:linear-gradient(145deg,#173653,#0b1d32);
-}
-.dash-grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:15px;margin-top:22px;
-}
-.dash-card h3{color:var(--gold);margin:10px 0}
-.dash-card p{color:var(--muted);font-size:13px;line-height:1.6}
-.dash-card .emoji{font-size:32px}
-.logout{
- border:1px solid #d9ae54;background:transparent;
- color:var(--gold);padding:10px 15px;border-radius:10px;
-}
-@media(max-width:480px){
- .panel{padding:22px}
- .brand h1{font-size:20px}
- .logo-stage{transform:scale(.9);margin-bottom:8px}
-}
-</style>
-</head>
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'kolobo-edu-hub-default';
 
-<body>
-<div class="background">
- <div class="orb one"></div>
- <div class="orb two"></div>
- <div class="orb three"></div>
-</div>
+// --- MULTILINGUAL DICTIONARY (EN / OM / AM) ---
+const TRANSLATIONS = {
+  en: {
+    brand: "KOLOBO EDUCATION HUB",
+    tagline: "Learn Today, Lead Tomorrow",
+    welcome: "Welcome back",
+    login: "Sign In",
+    register: "Create Account",
+    forgotPassword: "Forgot Password?",
+    fullName: "Full Name",
+    email: "Email Address",
+    password: "Password",
+    confirmPassword: "Confirm Password",
+    grade: "Grade Level",
+    school: "School Name",
+    language: "Preferred Language",
+    home: "Home",
+    courses: "Courses",
+    videos: "Video Lessons",
+    exams: "Exams",
+    practice: "Practice Bank",
+    aiTutor: "AI Tutor",
+    library: "Digital Library",
+    arena: "Talent Arena",
+    notifications: "Notifications",
+    profile: "Profile",
+    teacherPanel: "Teacher Portal",
+    adminPanel: "Admin Panel",
+    logout: "Sign Out",
+    overallProgress: "Overall Progress",
+    completedLessons: "Completed Lessons",
+    availableCourses: "Available Courses",
+    continueLearning: "Continue Learning",
+    recommended: "Recommended Lessons",
+    upcomingExams: "Upcoming Exams",
+    recentResults: "Recent Exam Results",
+    quickAccess: "Quick Access",
+    markCompleted: "Mark as Completed",
+    completed: "Completed",
+    startExam: "Start Exam",
+    submitExam: "Submit Exam",
+    askAi: "Ask Kolobo AI Tutor...",
+    searchLibrary: "Search textbooks, notes, past papers...",
+    leaderboard: "National Leaderboard",
+    rolePreview: "Role View",
+    student: "Student",
+    teacher: "Teacher",
+    admin: "Admin"
+  },
+  om: {
+    brand: "KOLOBO EDUCATION HUB",
+    tagline: "Har'a Baradhu, Boru Hooggani",
+    welcome: "Baga nagaan deebitan",
+    login: "Seeni",
+    register: "Galmaa'i",
+    forgotPassword: "Jecha icciitii irraanfattee?",
+    fullName: "Maqaa Guutuu",
+    email: "Imeelii",
+    password: "Jecha Icciitii",
+    confirmPassword: "Jecha Icciitii Mirkaneessi",
+    grade: "Kutaa",
+    school: "Maqaa Mana Barumsaa",
+    language: "Afaan Filatame",
+    home: "Mana",
+    courses: "Koorsiilee",
+    videos: "Viidiyoowwan",
+    exams: "Qormaatawwan",
+    practice: "Shaakala",
+    aiTutor: "Barsiisaa AI",
+    library: "Mana Kitaabaa",
+    arena: "Dorgommii",
+    notifications: "Beeksisa",
+    profile: "Piroofaayilii",
+    teacherPanel: "Kutaa Barsiisaa",
+    adminPanel: "Kutaa Bulchiinsaa",
+    logout: "Ba'i",
+    overallProgress: "Guddina Waliigalaa",
+    completedLessons: "Barnoota Xumuraman",
+    availableCourses: "Koorsiilee Jiran",
+    continueLearning: "Barnoota Itti Fufi",
+    recommended: "Barnoota Gorfaman",
+    upcomingExams: "Qormaatawwan Dhufan",
+    recentResults: "Bu'aa Qormaataa",
+    quickAccess: "Seensa Ariifachiisaa",
+    markCompleted: "Xumurameera Jedhi",
+    completed: "Xumurameera",
+    startExam: "Qormaata Jalqabi",
+    submitExam: "Qormaata Galchi",
+    askAi: "Barsiisaa AI Kolobo gaafadhu...",
+    searchLibrary: "Kitaabota, yaadannoo, qormaata barbaadi...",
+    leaderboard: "Sadarkaa Dorgommii",
+    rolePreview: "Gahee",
+    student: "Barataa",
+    teacher: "Barsiisaa",
+    admin: "Bulchaa"
+  },
+  am: {
+    brand: "KOLOBO EDUCATION HUB",
+    tagline: "ዛሬ ተማር፣ ነገ ምራ",
+    welcome: "እንኳን በደህና ተመለሱ",
+    login: "ግባ",
+    register: "መለያ ፍጠር",
+    forgotPassword: "የይለፍ ቃል ረስተዋል?",
+    fullName: "ሙሉ ስም",
+    email: "ኢሜይል",
+    password: "የይለፍ ቃል",
+    confirmPassword: "የይለፍ ቃል አረጋግጥ",
+    grade: "ክፍል",
+    school: "የትምህርት ቤት ስም",
+    language: "የሚመረጥ ቋንቋ",
+    home: "መነሻ",
+    courses: "ኮርሶች",
+    videos: "ቪዲዮ ትምህርቶች",
+    exams: "ፈተናዎች",
+    practice: "የጥያቄ ባንክ",
+    aiTutor: "AI አስተማሪ",
+    library: "ዲጂታል ቤተ መጻሕፍት",
+    arena: "የተሰጥኦ ውድድር",
+    notifications: "ማሳወቂያዎች",
+    profile: "መገለጫ",
+    teacherPanel: "የመምህራን ክፍል",
+    adminPanel: "የአስተዳዳሪ ክፍል",
+    logout: "ውጣ",
+    overallProgress: "አጠቃላይ እድገት",
+    completedLessons: "የተጠናቀቁ ትምህርቶች",
+    availableCourses: "ያሉ ኮርሶች",
+    continueLearning: "መማርዎን ይቀጥሉ",
+    recommended: "የተመከሩ ትምህርቶች",
+    upcomingExams: "የሚመጡ ፈተናዎች",
+    recentResults: "የቅርብ ጊዜ ውጤቶች",
+    quickAccess: "ፈጣን መዳረሻ",
+    markCompleted: "ተጠናቋል በል",
+    completed: "ተጠናቋል",
+    startExam: "ፈተና ጀምር",
+    submitExam: "ፈተና አስገባ",
+    askAi: "የኮሎቦ AI አስተማሪን ይጠይቁ...",
+    searchLibrary: "መጽሐፍት፣ ማስታወሻዎች፣ ያለፉ ፈተናዎች ይፈልጉ...",
+    leaderboard: "የደረጃ ሰንጠረዥ",
+    rolePreview: "ሚና",
+    student: "ተማሪ",
+    teacher: "መምህር",
+    admin: "አስተዳዳሪ"
+  }
+};
 
-<!-- LANGUAGE SCREEN -->
-<section id="languageScreen" class="screen active">
- <div class="container">
-  <div class="brand">
-   <div class="logo-stage">
-    <div class="cap">🎓</div>
-    <div class="logo-3d">K</div>
-   </div>
-   <h1>KOLOBO EDUCATION HUB</h1>
-   <p>LEARN BEYOND LIMITS</p>
-  </div>
-  <div class="panel">
-   <h2>Welcome to Kolobo</h2>
-   <p class="subtitle">Choose your preferred learning language.</p>
-   <label for="language">SELECT LANGUAGE</label>
-   <select class="language" id="language">
-    <option value="om">Afaan Oromoo</option>
-    <option value="en">English</option>
-    <option value="am">አማርኛ</option>
-   </select>
-   <button class="primary" onclick="continueToLogin()">CONTINUE →</button>
-  </div>
- </div>
-</section>
+// --- SEEDED ETHIOPIAN GRADES 9-12 CURRICULUM DATA ---
+const SEED_COURSES = [
+  {
+    id: "course-math-12",
+    title: "Mathematics Grade 12 — Calculus & Vectors",
+    subject: "Mathematics",
+    grade: 12,
+    teacher: "Dr. Dawit Bekele",
+    description: "Complete Ethiopian National Exam preparation covering limits, derivatives, integrals, and 3D vectors.",
+    accent: "from-blue-600 to-indigo-800",
+    chapters: [
+      {
+        id: "ch-1",
+        title: "Unit 1: Limits & Continuity",
+        lessons: [
+          { id: "les-m12-1", title: "Introduction to Limits", duration: "22 min", content: "A limit describes the value a function approaches as the input approaches some value. Formally, lim(x→a) f(x) = L." },
+          { id: "les-m12-2", title: "Evaluating Limits Algebraically", duration: "28 min", content: "Learn factoring, rationalizing the numerator, and direct substitution techniques for solving indeterminate 0/0 forms." },
+          { id: "les-m12-3", title: "Continuity at a Point", duration: "20 min", content: "A function f(x) is continuous at x = a if f(a) is defined, the limit exists, and lim(x→a) f(x) = f(a)." }
+        ]
+      },
+      {
+        id: "ch-2",
+        title: "Unit 2: Derivatives & Applications",
+        lessons: [
+          { id: "les-m12-4", title: "Power, Product & Quotient Rules", duration: "32 min", content: "Master the core differentiation rules: d/dx(x^n) = n*x^(n-1), product rule (uv)' = u'v + uv', and quotient rule." },
+          { id: "les-m12-5", title: "Optimization Word Problems", duration: "35 min", content: "Apply first and second derivative tests to find local maxima, minima, and solve real-world optimization questions." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "course-phys-11",
+    title: "Physics Grade 11 — Mechanics & Thermodynamics",
+    subject: "Physics",
+    grade: 11,
+    teacher: "Prof. Chaltu Gemechu",
+    description: "Master kinematics, Newton's laws, work-energy theorem, and rotational dynamics with clear solved examples.",
+    accent: "from-cyan-600 to-blue-800",
+    chapters: [
+      {
+        id: "ch-p1",
+        title: "Unit 1: Vectors & Kinematics",
+        lessons: [
+          { id: "les-p11-1", title: "Vector Resolution & Dot Product", duration: "25 min", content: "Break 2D vectors into horizontal and vertical components using cosine and sine. Compute scalar products A·B = |A||B|cosθ." },
+          { id: "les-p11-2", title: "Projectile Motion", duration: "30 min", content: "Analyze parabolic trajectories independently along horizontal (constant velocity) and vertical (constant g = 9.8 m/s²) axes." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "course-chem-10",
+    title: "Chemistry Grade 10 — Acids, Bases & Stoichiometry",
+    subject: "Chemistry",
+    grade: 10,
+    teacher: "Ato Samuel Tadesse",
+    description: "Interactive lessons on chemical reactions, balancing equations, pH calculations, and organic hydrocarbons.",
+    accent: "from-amber-500 to-orange-700",
+    chapters: [
+      {
+        id: "ch-c1",
+        title: "Unit 1: Introduction to Organic Chemistry",
+        lessons: [
+          { id: "les-c10-1", title: "Alkanes, Alkenes & Alkynes", duration: "26 min", content: "Understand saturated (CnH2n+2) vs unsaturated hydrocarbons, IUPAC naming conventions, and isomerism." },
+          { id: "les-c10-2", title: "Reactions of Hydrocarbons", duration: "24 min", content: "Explore combustion, substitution in alkanes, and addition reactions in alkenes and alkynes." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "course-bio-9",
+    title: "Biology Grade 9 — Cell Biology & Genetics",
+    subject: "Biology",
+    grade: 9,
+    teacher: "W/ro Tigist Alemu",
+    description: "Foundational biology exploring cell structure, microscopy, enzymes, and basic Mendelian inheritance.",
+    accent: "from-emerald-600 to-teal-800",
+    chapters: [
+      {
+        id: "ch-b1",
+        title: "Unit 1: Cell Structure & Function",
+        lessons: [
+          { id: "les-b9-1", title: "Plant vs Animal Cells", duration: "18 min", content: "Compare eukaryotic cell organelles including cell wall, chloroplasts, mitochondria, nucleus, and vacuoles." },
+          { id: "les-b9-2", title: "Diffusion & Osmosis", duration: "21 min", content: "Examine passive transport across semi-permeable membranes and effects of hypotonic, isotonic, and hypertonic solutions." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "course-eng-12",
+    title: "English Grade 12 — Grammar & Comprehension",
+    subject: "English",
+    grade: 12,
+    teacher: "Mr. Abdi Mohammed",
+    description: "Sharpen reading comprehension, conditional clauses, vocabulary, and essay writing for the ESSLCE exam.",
+    accent: "from-purple-600 to-indigo-900",
+    chapters: [
+      {
+        id: "ch-e1",
+        title: "Unit 1: Conditionals & Tenses",
+        lessons: [
+          { id: "les-e12-1", title: "Zero, First, Second & Third Conditionals", duration: "22 min", content: "Distinguish real vs unreal conditions and master verb tense pairings for Ethiopian national exam grammar questions." }
+        ]
+      }
+    ]
+  }
+];
 
-<!-- LOGIN SCREEN -->
-<section id="loginScreen" class="screen">
- <div class="container">
-  <div class="brand">
-   <div class="logo-stage">
-    <div class="cap">🎓</div>
-    <div class="logo-3d">K</div>
-   </div>
-   <h1>KOLOBO EDUCATION HUB</h1>
-   <p>LEARN BEYOND LIMITS</p>
-  </div>
-  <div class="panel">
-   <h2 id="loginTitle">Welcome Back</h2>
-   <p class="subtitle" id="loginSubtitle">Sign in to continue your learning journey.</p>
-   <form onsubmit="loginDemo(event)">
-    <div class="field">
-     <label>EMAIL ADDRESS</label>
-     <input id="email" type="email" placeholder="Enter your email" required>
-    </div>
-    <div class="field">
-     <label>PASSWORD</label>
-     <div class="password-wrap">
-      <input id="password" type="password" placeholder="Enter your password" required minlength="6">
-      <button class="showpass" type="button" onclick="togglePassword()">SHOW</button>
-     </div>
-    </div>
-    <button class="primary" type="submit" id="loginButton">SIGN IN →</button>
-   </form>
-   <p class="switch">
-    Don't have an account?
-    <span class="link" onclick="showScreen('signupScreen')">Create Account</span>
-   </p>
-   <div class="divider">OR</div>
-   <p class="switch">
-    <span class="link" onclick="showScreen('languageScreen')">← Change Language</span>
-   </p>
-   <p id="loginMessage" class="message"></p>
-  </div>
- </div>
-</section>
+const SEED_VIDEOS = [
+  { id: "vid-1", title: "Limits & Continuity Full Crash Course", subject: "Mathematics", grade: 12, duration: "18:42", teacher: "Dr. Dawit Bekele", youtubeId: "riXcZT2ICjA", lessonId: "les-m12-1" },
+  { id: "vid-2", title: "Projectile Motion Explained Step-by-Step", subject: "Physics", grade: 11, duration: "14:15", teacher: "Prof. Chaltu Gemechu", youtubeId: "aY8z2qO44WA", lessonId: "les-p11-2" },
+  { id: "vid-3", title: "Naming Alkanes & Alkenes (IUPAC)", subject: "Chemistry", grade: 10, duration: "12:30", teacher: "Ato Samuel Tadesse", youtubeId: "UloIw7dh3OW", lessonId: "les-c10-1" },
+  { id: "vid-4", title: "Plant vs Animal Cell Structure", subject: "Biology", grade: 9, duration: "10:05", teacher: "W/ro Tigist Alemu", youtubeId: "URUJD5NEXC8", lessonId: "les-b9-1" }
+];
 
-<!-- SIGNUP SCREEN -->
-<section id="signupScreen" class="screen">
- <div class="container">
-  <div class="brand">
-   <div class="logo-stage">
-    <div class="cap">🎓</div>
-    <div class="logo-3d">K</div>
-   </div>
-   <h1>JOIN KOLOBO</h1>
-   <p>YOUR FUTURE STARTS HERE</p>
-  </div>
-  <div class="panel">
-   <h2>Create Account</h2>
-   <p class="subtitle">Start your learning journey with Kolobo.</p>
-   <form onsubmit="signupDemo(event)">
-    <div class="field">
-     <label>FULL NAME</label>
-     <input id="fullname" type="text" placeholder="Your full name" required>
-    </div>
-    <div class="field">
-     <label>EMAIL ADDRESS</label>
-     <input id="newemail" type="email" placeholder="Your email" required>
-    </div>
-    <div class="field">
-     <label>GRADE</label>
-     <select id="newgrade" class="language">
-      <option value="9">Grade 9</option>
-      <option value="10">Grade 10</option>
-      <option value="11">Grade 11</option>
-      <option value="12">Grade 12</option>
-     </select>
-    </div>
-    <div class="field">
-     <label>PASSWORD</label>
-     <input id="newpassword" type="password" minlength="6" placeholder="Create a password" required>
-    </div>
-    <button class="primary" type="submit">CREATE ACCOUNT →</button>
-   </form>
-   <p id="signupMessage" class="message"></p>
-   <p class="switch">Already registered?
-    <span class="link" onclick="showScreen('loginScreen')">Sign In</span>
-   </p>
-  </div>
- </div>
-</section>
+const SEED_EXAMS = [
+  {
+    id: "exam-m12-mock",
+    title: "Grade 12 Mathematics Mock Exam (Calculus)",
+    subject: "Mathematics",
+    grade: 12,
+    durationMinutes: 10,
+    questions: [
+      {
+        id: "q1",
+        type: "mcq",
+        question: "What is lim(x→2) (x² - 4) / (x - 2)?",
+        options: ["0", "2", "4", "Undefined"],
+        answer: 2,
+        explanation: "Factor the numerator: (x - 2)(x + 2) / (x - 2) = x + 2. Substituting x = 2 gives 4."
+      },
+      {
+        id: "q2",
+        type: "mcq",
+        question: "What is the derivative of f(x) = 3x⁴ - 5x² + 7?",
+        options: ["12x³ - 10x", "12x³ - 5x", "3x³ - 10x", "12x⁴ - 10x"],
+        answer: 0,
+        explanation: "Apply the power rule term by term: 4·3x³ - 2·5x + 0 = 12x³ - 10x."
+      },
+      {
+        id: "q3",
+        type: "tf",
+        question: "True or False: Every continuous function is differentiable at every point in its domain.",
+        options: ["True", "False"],
+        answer: 1,
+        explanation: "False! For example, f(x) = |x| is continuous at x = 0, but it has a sharp corner and is not differentiable there."
+      }
+    ]
+  },
+  {
+    id: "exam-p11-ch1",
+    title: "Grade 11 Physics — Kinematics Challenge",
+    subject: "Physics",
+    grade: 11,
+    durationMinutes: 8,
+    questions: [
+      {
+        id: "qp1",
+        type: "mcq",
+        question: "At the highest point of projectile motion (ignoring air resistance), the vertical velocity is:",
+        options: ["Maximum", "9.8 m/s", "Zero", "Equal to horizontal velocity"],
+        answer: 2,
+        explanation: "At the peak height, the projectile stops rising momentarily before falling, so Vy = 0 m/s."
+      },
+      {
+        id: "qp2",
+        type: "tf",
+        question: "True or False: The dot product of two perpendicular vectors is zero.",
+        options: ["True", "False"],
+        answer: 0,
+        explanation: "True! A·B = |A||B|cos(90°) = 0."
+      }
+    ]
+  }
+];
 
-<!-- DEMO DASHBOARD -->
-<section id="dashboardScreen" class="screen">
- <div class="dashboard">
-  <div class="dash-header">
-   <div class="brand" style="display:flex;align-items:center;margin:0">
-    <div class="logo-3d" style="position:static;width:45px;height:45px;font-size:30px;border-radius:12px">K</div>
-    <div>
-     <h3 style="color:var(--gold)">KOLOBO</h3>
-     <p class="small">EDUCATION HUB</p>
-    </div>
-   </div>
-   <button class="logout" onclick="showScreen('loginScreen')">Log Out</button>
-  </div>
-  <div class="dash-card">
-   <p>WELCOME TO YOUR LEARNING JOURNEY</p>
-   <h1 style="margin:12px 0;color:var(--gold)">Hello, <span id="studentName">Student</span>!</h1>
-   <p id="studentGrade">Your learning dashboard is ready.</p>
-  </div>
-  <div class="dash-grid">
-   <div class="dash-card"><div class="emoji">📚</div><h3>My Subjects</h3><p>Explore your school subjects.</p></div>
-   <div class="dash-card"><div class="emoji">🤖</div><h3>AI Teacher</h3><p>Learning assistant coming soon.</p></div>
-   <div class="dash-card"><div class="emoji">📝</div><h3>Examinations</h3><p>Practice and prepare for exams.</p></div>
-   <div class="dash-card"><div class="emoji">📖</div><h3>Digital Library</h3><p>Notes, books and study resources.</p></div>
-   <div class="dash-card"><div class="emoji">🏆</div><h3>My Progress</h3><p>Track your learning journey.</p></div>
-   <div class="dash-card"><div class="emoji">📅</div><h3>Study Planner</h3><p>Plan your study time.</p></div>
-  </div>
-  <p class="message">This is a visual prototype dashboard. Real account authentication and cloud storage will be added in the backend phase.</p>
- </div>
-</section>
+const SEED_PRACTICE_BANK = [
+  { id: "pb-1", grade: 12, subject: "Mathematics", chapter: "Limits", question: "If lim(x→a) f(x) = 5 and lim(x→a) g(x) = -2, what is lim(x→a) [2f(x) - g(x)]?", options: ["8", "12", "3", "10"], answer: 1, explanation: "2(5) - (-2) = 10 + 2 = 12." },
+  { id: "pb-2", grade: 11, subject: "Physics", chapter: "Vectors", question: "Two vectors have magnitudes 3 and 4 at 90°. What is their resultant magnitude?", options: ["1", "5", "7", "12"], answer: 1, explanation: "By Pythagoras: √(3² + 4²) = √25 = 5." },
+  { id: "pb-3", grade: 10, subject: "Chemistry", chapter: "Organic Chemistry", question: "Which general formula represents alkanes?", options: ["CnH2n", "CnH2n-2", "CnH2n+2", "CnHn"], answer: 2, explanation: "Alkanes are saturated hydrocarbons with single bonds and follow CnH2n+2." },
+  { id: "pb-4", grade: 9, subject: "Biology", chapter: "Cells", question: "Which organelle is known as the powerhouse of the cell?", options: ["Ribosome", "Golgi body", "Mitochondrion", "Lysosome"], answer: 2, explanation: "Mitochondria generate ATP via cellular respiration." },
+  { id: "pb-5", grade: 12, subject: "English", chapter: "Conditionals", question: "If I ____ harder, I would have passed the exam.", options: ["studied", "had studied", "study", "will study"], answer: 1, explanation: "Third conditional uses: If + past perfect (had studied), would have + past participle." }
+];
 
-<script>
-function showScreen(id){
- document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- window.scrollTo(0,0);
-}
-function continueToLogin(){
- showScreen('loginScreen');
-}
-function togglePassword(){
- const p=document.getElementById('password');
- const b=document.querySelector('.showpass');
- p.type=p.type==='password'?'text':'password';
- b.textContent=p.type==='password'?'SHOW':'HIDE';
-}
-function loginDemo(e){
- e.preventDefault();
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- if(!email||password.length<6)return;
- document.getElementById('studentName').textContent=email.split('@')[0];
- document.getElementById('studentGrade').textContent=
- 'Welcome! This is your Kolobo learning dashboard.';
- document.getElementById('loginMessage').textContent=
- 'Demo mode: real account verification is not connected yet.';
- showScreen('dashboardScreen');
-}
-function signupDemo(e){
- e.preventDefault();
- const name=document.getElementById('fullname').value.trim();
- const grade=document.getElementById('newgrade').value;
- document.getElementById('signupMessage').textContent=
- 'Demo account form completed. Real registration requires secure authentication setup.';
- document.getElementById('studentName').textContent=name;
- document.getElementById('studentGrade').textContent='Grade '+grade;
-}
-</script>
-</body>
-</html>
+const SEED_LIBRARY = [
+  { id: "lib-1", title: "Grade 12 Mathematics Student Textbook", type: "Textbook", grade: 12, subject: "Mathematics", pages: 342, description: "Official Ministry of Education aligned textbook covering sequences, calculus, statistics, and linear programming." },
+  { id: "lib-2", title: "ESSLCE Physics Past Papers (2012–2016 E.C.)", type: "Past Paper", grade: 12, subject: "Physics", pages: 64, description: "Compiled national examination papers with complete answer keys and step-by-step solutions." },
+  { id: "lib-3", title: "Grade 11 Chemistry Study Notes & Formulas", type: "Study Notes", grade: 11, subject: "Chemistry", pages: 48, description: "Concise revision sheet for stoichiometry, gas laws, atomic structure, and chemical bonding." },
+  { id: "lib-4", title: "Grade 10 Biology Revision Worksheet", type: "Worksheet", grade: 10, subject: "Biology", pages: 22, description: "Practice diagrams and short-answer questions on human systems and ecology." },
+  { id: "lib-5", title: "Grade 9 English Grammar Handbook", type: "Reference Book", grade: 9, subject: "English", pages: 120, description: "Complete guide to tenses, passive voice, reported speech, and essay structures." }
+];
+
+const SEED_LEADERBOARD = [
+  { id: "lb-1", name: "Bontu Dereje", school: "Adama Secondary School", grade: 12, points: 2450, badge: "Gold Scholar" },
+  { id: "lb-2", name: "Yonas Mekonnen", school: "Hawassa Tabor Prep", grade: 12, points: 2310, badge: "Math Wizard" },
+  { id: "lb-3", name: "Hana Tesfaye", school: "Bole Senior Secondary", grade: 11, points: 2180, badge: "Physics Pro" },
+  { id: "lb-4", name: "Tolasa Bekele", school: "Jimma High School", grade: 12, points: 2040, badge: "Quiz Champion" },
+  { id: "lb-5", name: "Meron Girma", school: "Adama Secondary School", grade: 10, points: 1920, badge: "Rising Star" }
+];
+
+const SEED_NOTIFICATIONS = [
+  { id: "n-1", type: "exam", title: "Grade 12 Math Mock Exam Live!", body: "Attempt the new Calculus mock exam before Sunday to earn Arena points.", time: "2 hours ago" },
+  { id: "n-2", type: "competition", title: "Weekly Kolobo Talent Arena Quiz", body: "Compete with students from Adama and across Ethiopia for the Gold Scholar badge.", time: "1 day ago" },
+  { id: "n-3", type: "lesson", title: "New Video Added: Projectile Motion", body: "Prof. Chaltu Gemechu uploaded a 14-minute Grade 11 Physics breakdown.", time: "2 days ago" }
+];
+
+// --- CUSTOM 3D-INSPIRED SVG LOGO ---
+const KoloboLogo = ({ size = 48, showText = true, animate = false }) => (
+  <div className="flex items-center gap-3 select-none">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      className={animate ? "animate-bounce" : ""}
+      style={{ filter: "drop-shadow(0 6px 14px rgba(212,175,55,0.35))" }}
+    >
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="50%" stopColor="#D4AF37" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#1D4ED8" />
+        </linearGradient>
+        <linearGradient id="navyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#172554" />
+          <stop offset="100%" stopColor="#0B132B" />
+        </linearGradient>
+      </defs>
+      <rect x="6" y="14" width="88" height="80" rx="22" fill="url(#navyBg)" stroke="url(#goldGrad)" strokeWidth="3.5" />
+      {/* 3D Letter K */}
+      <path d="M30 34 H41 V52 L60 34 H74 L52 55 L75 80 H60 L41 60 V80 H30 Z" fill="url(#blueGrad)" />
+      <path d="M30 34 H35 V80 H30 Z" fill="#93C5FD" opacity="0.6" />
+      {/* Graduation Cap */}
+      <polygon points="50,6 84,18 50,30 16,18" fill="url(#goldGrad)" />
+      <path d="M32 24 V33 C32 37 68 37 68 33 V24" fill="#B45309" opacity="0.9" />
+      <line x1="80" y1="19" x2="80" y2="35" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="80" cy="36" r="3.2" fill="#FDE68A" />
+    </svg>
+    {showText && (
+      <div className="leading-tight">
+        <div className="font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-500 to-amber-200 text-base sm:text-lg">
+          KOLOBO
+        </div>
+        <div className="text-[10px] sm:text-xs font-semibold tracking-widest text-sky-300 uppercase">
+          Education Hub
+        </div>
+      </div>
+    )}
+  </div>
+);
+
+// --- MAIN APP COMPONENT ---
+export default function App() {
+  // Auth & User State
+  const [fbUser, setFbUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authMode, setAuthMode] = useState('welcome'); // welcome | login | register | forgot
+  const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] =
